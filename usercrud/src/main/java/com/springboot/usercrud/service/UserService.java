@@ -5,40 +5,21 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.springboot.usercrud.dto.*;
 import com.springboot.usercrud.entity.UserEntity;
 import com.springboot.usercrud.repository.UserRepository;
 
-@Service
-public class UserService {
+public interface UserService {
 
-	@Autowired
-	 private UserRepository userRepository;
+	UserResponseDTO createUser(UserRequestDTO dto);
 	
-	public List<UserEntity> getUsers() 
-	{
-		return userRepository.findAll();
-	}
+	List<UserResponseDTO> getAllUsers();
 	
-	public UserEntity saveUser(UserEntity user) {
-		return userRepository.save(user);
-	}
- 
-	public UserEntity updateUser(Long id, UserEntity updatedUser) {
-		
-		UserEntity user = userRepository.findById(id).orElse(null);
-		
-		if(user != null) {
-			user.setName(updatedUser.getName());
-			user.setEmail(updatedUser.getEmail());
-           
-			return userRepository.save(user);
-		}
-		
-		return null;
-		
-	}
+	UserResponseDTO getUserByid(Long id);
 	
-	public void deleteUser(Long id) {
-		userRepository.deleteById(id);
-	}
+	UserResponseDTO updateUser(Long id, UserRequestDTO user);
+	
+	void deleteUser(Long id);
+	
+
 }

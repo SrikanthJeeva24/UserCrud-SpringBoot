@@ -1,9 +1,12 @@
 package com.springboot.usercrud.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.springboot.usercrud.entity.UserEntity;
+import com.springboot.usercrud.dto.UserRequestDTO;
+import com.springboot.usercrud.dto.UserResponseDTO;
 import com.springboot.usercrud.service.UserService;
 import java.util.List;
 
@@ -15,27 +18,36 @@ public class UserController {
 	private UserService userService;
 
 	@GetMapping
-	public List<UserEntity> getUsers() {
-		return userService.getUsers();
+	public ResponseEntity<List<UserResponseDTO>> getUsers() {
+		return ResponseEntity.ok(userService.getAllUsers());
 	}
 
+	@GetMapping("/{id}") 
+	public ResponseEntity<UserResponseDTO> getUserById(@PathVariable Long id) {
+	  return ResponseEntity.ok(userService.getUserByid(id));	
+	}
+	
 	@PostMapping
-	public UserEntity saveUser(@RequestBody UserEntity user) {
-		return userService.saveUser(user);
+	public ResponseEntity<UserResponseDTO> saveUser(@RequestBody UserRequestDTO user) {
+		
+		UserResponseDTO response = userService.createUser(user);
+		
+		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
 	
 	@PutMapping("/{id}")
-	public UserEntity updateUser(@PathVariable Long id, @RequestBody UserEntity user) 
+	public ResponseEntity<UserResponseDTO> updateUser(@PathVariable Long id, @RequestBody UserRequestDTO user) 
 	{
-		return userService.updateUser(id, user);
+		return ResponseEntity.ok(userService.updateUser(id, user));
 	}
 	
 	@DeleteMapping("/{id}")
-	public String deleteUser(@PathVariable Long id) 
-	{
-	   userService.deleteUser(id);
-	   
-	   return "User Deleted Successfully";
+	public ResponseEntity<Void> deleteUser(
+	        @PathVariable Long id) {
+
+	    userService.deleteUser(id);
+
+	    return ResponseEntity.noContent().build();
 	}
 
 
